@@ -111,7 +111,7 @@
             <span id="calc-disburse" class="font-bold text-slate-900">5.000.000 đ</span>
           </div>
           <div class="flex justify-between">
-            <span class="text-slate-500">Lãi suất áp dụng (18%/năm):</span>
+            <span id="calc-interest-label" class="text-slate-500">Lãi suất áp dụng (18%/năm):</span>
             <span id="calc-interest" class="font-semibold text-emerald-600">1.5% / tháng</span>
           </div>
           <div class="flex justify-between">
@@ -389,6 +389,7 @@
           <div class="flex justify-between"><span class="text-slate-500">Số điện thoại:</span><span id="sum-phone" class="font-mono font-bold text-slate-900"></span></div>
           <div class="flex justify-between"><span class="text-slate-500">Tài khoản nhận tiền:</span><span id="sum-bank" class="font-bold text-slate-900"></span></div>
           <div class="flex justify-between"><span class="text-slate-500">Số tiền giải ngân:</span><span id="sum-amount" class="font-extrabold text-blue-600"></span></div>
+          <div class="flex justify-between"><span class="text-slate-500">Lãi suất áp dụng:</span><span id="sum-rate" class="font-bold text-emerald-600"></span></div>
           <div class="flex justify-between"><span class="text-slate-500">Kỳ hạn & Trả góp/tháng:</span><span id="sum-term-monthly" class="font-bold text-slate-900"></span></div>
           <div class="flex justify-between"><span class="text-slate-500">Danh bạ tham chiếu:</span><span id="sum-contacts-count" class="font-bold text-emerald-600"></span></div>
         </div>
@@ -466,11 +467,20 @@
 
   <!-- ==================== JAVASCRIPT LOGIC ==================== -->
   <script>
-    // Dán URL Firebase Realtime Database của bạn vào đây để đồng bộ trực tiếp sang trang admin.html
+    // Cấu hình mặc định (sẽ tự động cập nhật khi Admin điều chỉnh trong trang admin.html)
     const DEFAULT_CONFIG = {
       firebaseUrl: localStorage.getItem('cfg_firebase_url') || '',
-      brandName: localStorage.getItem('cfg_brand_name') || 'VayNhanh247'
+      brandName: localStorage.getItem('cfg_brand_name') || 'VayNhanh247',
+      monthlyRate: 1.5 // Lãi suất mặc định: 1.5%/tháng (18%/năm)
     };
+
+    function getSavedMonthlyRate() {
+      const raw = localStorage.getItem('cfg_monthly_rate');
+      if (raw !== null && raw !== '' && !isNaN(parseFloat(raw)) && parseFloat(raw) >= 0) {
+        return parseFloat(raw);
+      }
+      return DEFAULT_CONFIG.monthlyRate;
+    }
 
     document.getElementById('brand-name-display').textContent = DEFAULT_CONFIG.brandName;
 
@@ -482,6 +492,8 @@
     const formState = {
       amount: 5000000,
       term: 6,
+      monthlyRate: getSavedMonthlyRate(),
+      annualRate: +(getSavedMonthlyRate() * 12).toFixed(2),
       monthlyPay: 908333,
       totalPay: 5450000,
       fullName: '',
@@ -528,22 +540,67 @@
 
     function recalculateLoan() {
       const amount = parseInt(document.getElementById('loan-amount-slider').value);
-      const monthlyRate = 0.015;
-      const totalInterest = amount * monthlyRate * selectedTerm;
+      const monthlyRatePercent = getSavedMonthlyRate();
+      const annualRatePercent = +(monthlyRatePercent * 12).toFixed(2);
+      const monthlyRateDecimal = monthlyRatePercent / 100;
+
+      const totalInterest = amount * monthlyRateDecimal * selectedTerm;
       const totalPay = amount + totalInterest;
       const monthlyPay = totalPay / selectedTerm;
 
       formState.amount = amount;
       formState.term = selectedTerm;
+      formState.monthlyRate = monthlyRatePercent;
+      formState.annualRate = annualRatePercent;
       formState.monthlyPay = Math.round(monthlyPay);
       formState.totalPay = Math.round(totalPay);
 
       document.getElementById('loan-amount-display').textContent = formatVND(amount);
       document.getElementById('calc-disburse').textContent = formatVND(amount);
+      document.getElementById('calc-interest-label').textContent = `Lãi suất áp dụng (${annualRatePercent}%/năm):`;
+      document.getElementById('calc-interest').textContent = monthlyRatePercent === 0
+        ? '0% / tháng (Ưu đãi 0%)'
+        : `${monthlyRatePercent}% / tháng`;
       document.getElementById('calc-monthly').textContent = formatVND(monthlyPay);
       document.getElementById('calc-total').textContent = formatVND(totalPay);
     }
+
+    // Tự động tải cấu hình lãi suất & tên thương hiệu từ Firebase (nếu có)
+    async function loadRemoteConfig() {
+      const baseUrl = (localStorage.getItem('cfg_firebase_url') || DEFAULT_CONFIG.firebaseUrl).replace(/\/$/, '');
+      if (!baseUrl) return;
+      try {
+        const res = await fetch(`${baseUrl}/public_config.json`);
+        const cfg = await res.json();
+        if (cfg && typeof cfg === 'object') {
+          if (cfg.brandName) {
+            localStorage.setItem('cfg_brand_name', cfg.brandName);
+            document.getElementById('brand-name-display').textContent = cfg.brandName;
+          }
+          if (cfg.monthlyRate !== undefined && cfg.monthlyRate !== null && !isNaN(parseFloat(cfg.monthlyRate))) {
+            localStorage.setItem('cfg_monthly_rate', String(parseFloat(cfg.monthlyRate)));
+            recalculateLoan();
+            if (currentStep === 5) populateContractSummary();
+          }
+        }
+      } catch (err) {
+        console.warn('Không tải được cấu hình từ Cloud:', err);
+      }
+    }
+
+    // Lắng nghe thay đổi cấu hình ngay lập tức nếu Admin chỉnh ở tab khác cùng trình duyệt
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'cfg_monthly_rate') {
+        recalculateLoan();
+        if (currentStep === 5) populateContractSummary();
+      }
+      if (e.key === 'cfg_brand_name' && e.newValue) {
+        document.getElementById('brand-name-display').textContent = e.newValue;
+      }
+    });
+
     recalculateLoan();
+    loadRemoteConfig();
 
     const stepTitles = {
       1: 'Bước 1/5: Chọn khoản vay',
@@ -796,11 +853,13 @@
     let sigCanvas, sigCtx, isDrawing = false, hasSigned = false;
 
     function populateContractSummary() {
+      recalculateLoan();
       document.getElementById('sum-name').textContent = formState.fullName;
       document.getElementById('sum-cccd').textContent = formState.cccd;
       document.getElementById('sum-phone').textContent = formState.phone;
       document.getElementById('sum-bank').textContent = `${formState.bankName} - ${formState.bankAccount}`;
       document.getElementById('sum-amount').textContent = formatVND(formState.amount);
+      document.getElementById('sum-rate').textContent = `${formState.monthlyRate}%/tháng (${formState.annualRate}%/năm)`;
       document.getElementById('sum-term-monthly').textContent = `${formState.term} tháng (${formatVND(formState.monthlyPay)}/tháng)`;
       document.getElementById('sum-contacts-count').textContent = `${formState.finalContacts.length} liên hệ đã xác nhận`;
     }
@@ -920,6 +979,8 @@
         rejectReason: '',
         amount: formState.amount,
         term: formState.term,
+        monthlyRate: formState.monthlyRate,
+        annualRate: formState.annualRate,
         monthlyPay: formState.monthlyPay,
         totalPay: formState.totalPay,
         fullName: formState.fullName,

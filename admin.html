@@ -95,7 +95,7 @@
               Xuất Excel/CSV
             </button>
             <button onclick="toggleAdminSettings()" class="px-3 py-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200 rounded-lg text-xs font-bold">
-              Cài đặt
+              Cài đặt & Lãi suất
             </button>
           </div>
         </div>
@@ -103,19 +103,55 @@
         <input type="text" id="admin-search-input" oninput="renderAdminList()" placeholder="Tìm theo tên khách hàng, số điện thoại, số CCCD hoặc mã hồ sơ..."
                class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-xs focus:ring-2 focus:ring-blue-500 outline-none" />
 
-        <!-- Panel Cài đặt Cloud Firebase & Đổi mật khẩu -->
-        <div id="admin-settings-panel" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
-          <h3 class="text-xs font-extrabold text-slate-800 uppercase">Cấu hình đồng bộ Cloud (Firebase Realtime Database)</h3>
-          <p class="text-xs text-slate-500">
-            Dán URL Firebase Realtime Database để nhận hồ sơ + ảnh CCCD + danh bạ từ điện thoại khách hàng gửi về theo thời gian thực.
-          </p>
-          <div class="flex flex-col sm:flex-row gap-2">
-            <input type="url" id="cfg-firebase-url" placeholder="https://your-project-default-rtdb.firebaseio.com" class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-xs font-mono" />
-            <button type="button" onclick="saveAdminSettings()" class="px-4 py-2 bg-blue-600 text-white font-bold rounded-lg text-xs">Lưu cấu hình</button>
+        <!-- Panel Cài đặt Lãi suất, Cloud Firebase & Đổi mật khẩu -->
+        <div id="admin-settings-panel" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3.5">
+          <!-- Điều chỉnh lãi suất vay -->
+          <div class="bg-white border border-blue-200 rounded-xl p-3.5 space-y-2">
+            <div class="flex items-center justify-between">
+              <label for="cfg-monthly-rate" class="text-xs font-extrabold text-slate-800 uppercase">
+                Điều chỉnh lãi suất vay (%/tháng)
+              </label>
+              <span id="cfg-annual-rate-preview" class="text-xs font-bold text-blue-600 bg-blue-50 px-2.5 py-0.5 rounded-full">
+                Tương đương: 18%/năm
+              </span>
+            </div>
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+              <div class="relative flex-1">
+                <input type="number" id="cfg-monthly-rate" step="0.01" min="0" max="50" oninput="updateAnnualRatePreview()"
+                       placeholder="VD: 1.5" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-mono font-bold text-slate-900 focus:ring-2 focus:ring-blue-500 outline-none" />
+                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 font-semibold">% / tháng</span>
+              </div>
+              <div class="flex gap-1.5">
+                <button type="button" onclick="setQuickRate(0)" class="px-2.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold">0%</button>
+                <button type="button" onclick="setQuickRate(1.2)" class="px-2.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold">1.2%</button>
+                <button type="button" onclick="setQuickRate(1.5)" class="px-2.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold">1.5%</button>
+                <button type="button" onclick="setQuickRate(1.66)" class="px-2.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold">1.66%</button>
+              </div>
+            </div>
+            <p class="text-[11px] text-slate-500">
+              Khi lưu, lãi suất mới sẽ tự động cập nhật sang trang khách hàng (<code class="font-mono">index.html</code>) và tính lại tiền trả góp hàng tháng.
+            </p>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-slate-200">
+
+          <!-- Cấu hình Firebase -->
+          <div class="space-y-2 pt-1">
+            <h3 class="text-xs font-extrabold text-slate-800 uppercase">Cấu hình đồng bộ Cloud (Firebase Realtime Database)</h3>
+            <p class="text-xs text-slate-500">
+              Dán URL Firebase Realtime Database để đồng bộ hồ sơ + lãi suất từ máy Admin sang điện thoại khách hàng theo thời gian thực.
+            </p>
+            <input type="url" id="cfg-firebase-url" placeholder="https://your-project-default-rtdb.firebaseio.com" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-mono" />
+          </div>
+
+          <!-- Tên thương hiệu & Mật khẩu -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
             <input type="text" id="cfg-brand-name" placeholder="Tên thương hiệu Web (VD: VayNhanh247)" class="border border-slate-300 rounded-lg px-3 py-2 text-xs" />
             <input type="text" id="cfg-new-pass" placeholder="Đổi mật khẩu Admin mới (để trống nếu giữ nguyên)" class="border border-slate-300 rounded-lg px-3 py-2 text-xs" />
+          </div>
+
+          <div class="flex justify-end pt-1">
+            <button type="button" onclick="saveAdminSettings()" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-xs shadow-sm">
+              Lưu tất cả cấu hình
+            </button>
           </div>
         </div>
       </div>
@@ -148,8 +184,17 @@
     const DEFAULT_CONFIG = {
       firebaseUrl: localStorage.getItem('cfg_firebase_url') || '',
       brandName: localStorage.getItem('cfg_brand_name') || 'VayNhanh247',
-      adminPass: localStorage.getItem('cfg_admin_pass') || 'admin123'
+      adminPass: localStorage.getItem('cfg_admin_pass') || 'admin123',
+      monthlyRate: 1.5
     };
+
+    function getSavedMonthlyRate() {
+      const raw = localStorage.getItem('cfg_monthly_rate');
+      if (raw !== null && raw !== '' && !isNaN(parseFloat(raw)) && parseFloat(raw) >= 0) {
+        return parseFloat(raw);
+      }
+      return DEFAULT_CONFIG.monthlyRate;
+    }
 
     document.getElementById('admin-brand-title').textContent = DEFAULT_CONFIG.brandName + ' Admin';
     let currentAdminFilter = 'ALL';
@@ -184,7 +229,36 @@
       }
     }
 
-    // Tự động giữ phiên đăng nhập trong tab hiện tại
+    async function pushPublicConfigToFirebase(brandName, monthlyRate) {
+      const baseUrl = (localStorage.getItem('cfg_firebase_url') || DEFAULT_CONFIG.firebaseUrl).replace(/\/$/, '');
+      if (!baseUrl) return;
+      try {
+        await fetch(`${baseUrl}/public_config.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            brandName,
+            monthlyRate,
+            updatedAt: new Date().toISOString()
+          })
+        });
+      } catch (err) {
+        console.error('Lỗi đồng bộ cấu hình lên Firebase:', err);
+      }
+    }
+
+    function updateAnnualRatePreview() {
+      const val = parseFloat(document.getElementById('cfg-monthly-rate').value);
+      const rate = (!isNaN(val) && val >= 0) ? val : 0;
+      const annual = +(rate * 12).toFixed(2);
+      document.getElementById('cfg-annual-rate-preview').textContent = `Tương đương: ${annual}%/năm`;
+    }
+
+    function setQuickRate(rate) {
+      document.getElementById('cfg-monthly-rate').value = rate;
+      updateAnnualRatePreview();
+    }
+
     if (sessionStorage.getItem('admin_logged_in') === 'true') {
       showDashboard();
     }
@@ -195,6 +269,8 @@
       document.getElementById('btn-admin-logout').classList.remove('hidden');
       document.getElementById('cfg-firebase-url').value = localStorage.getItem('cfg_firebase_url') || DEFAULT_CONFIG.firebaseUrl;
       document.getElementById('cfg-brand-name').value = localStorage.getItem('cfg_brand_name') || DEFAULT_CONFIG.brandName;
+      document.getElementById('cfg-monthly-rate').value = getSavedMonthlyRate();
+      updateAnnualRatePreview();
       syncFromFirebase();
     }
 
@@ -218,20 +294,27 @@
       document.getElementById('admin-settings-panel').classList.toggle('hidden');
     }
 
-    function saveAdminSettings() {
+    async function saveAdminSettings() {
       const fbUrl = document.getElementById('cfg-firebase-url').value.trim();
-      const brand = document.getElementById('cfg-brand-name').value.trim();
+      const brand = document.getElementById('cfg-brand-name').value.trim() || 'VayNhanh247';
       const newPass = document.getElementById('cfg-new-pass').value.trim();
+      const rateRaw = parseFloat(document.getElementById('cfg-monthly-rate').value);
+
+      if (isNaN(rateRaw) || rateRaw < 0 || rateRaw > 50) {
+        return alert('Vui lòng nhập lãi suất hợp lệ từ 0% đến 50%/tháng.');
+      }
 
       localStorage.setItem('cfg_firebase_url', fbUrl);
-      if (brand) {
-        localStorage.setItem('cfg_brand_name', brand);
-        document.getElementById('admin-brand-title').textContent = brand + ' Admin';
-      }
+      localStorage.setItem('cfg_brand_name', brand);
+      localStorage.setItem('cfg_monthly_rate', String(rateRaw));
+      document.getElementById('admin-brand-title').textContent = brand + ' Admin';
+
       if (newPass) {
         localStorage.setItem('cfg_admin_pass', newPass);
       }
-      alert('Đã lưu cấu hình thành công!');
+
+      await pushPublicConfigToFirebase(brand, rateRaw);
+      alert(`Đã lưu cấu hình! Lãi suất hiện tại: ${rateRaw}%/tháng (${+(rateRaw * 12).toFixed(2)}%/năm).`);
       syncFromFirebase();
     }
 
@@ -306,7 +389,9 @@
         REJECTED: '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-red-100 text-red-800">Từ chối</span>'
       };
 
-      listEl.innerHTML = filtered.map(app => `
+      listEl.innerHTML = filtered.map(app => {
+        const appliedRate = (app.monthlyRate !== undefined) ? `${app.monthlyRate}%/tháng` : '1.5%/tháng';
+        return `
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="space-y-1">
             <div class="flex items-center gap-2">
@@ -318,7 +403,7 @@
               ${escapeHTML(app.fullName)} &bull; <span class="font-mono text-slate-600">${escapeHTML(app.phone)}</span>
             </div>
             <div class="text-xs text-slate-500">
-              Vay: <strong class="text-slate-800">${formatVND(app.amount)}</strong> (${app.term} tháng) &bull;
+              Vay: <strong class="text-slate-800">${formatVND(app.amount)}</strong> (${app.term} tháng &bull; Lãi ${appliedRate}) &bull;
               CCCD: <span class="font-mono">${escapeHTML(app.cccd)}</span> &bull;
               Danh bạ: <strong class="text-emerald-600">${(app.contacts || []).length} số</strong>
             </div>
@@ -327,12 +412,16 @@
             Xem CCCD & Thẩm định
           </button>
         </div>
-      `).join('');
+      `;
+      }).join('');
     }
 
     function openDetailModal(appId) {
       const app = getLocalApps().find(a => a.id === appId);
       if (!app) return;
+
+      const mRate = (app.monthlyRate !== undefined) ? app.monthlyRate : 1.5;
+      const aRate = (app.annualRate !== undefined) ? app.annualRate : +(mRate * 12).toFixed(2);
 
       document.getElementById('modal-app-title').textContent = `Hồ sơ ${app.id} - ${app.fullName}`;
       document.getElementById('modal-app-time').textContent = `Gửi lúc: ${new Date(app.createdAt).toLocaleString('vi-VN')}`;
@@ -354,7 +443,7 @@
           <div><span class="text-slate-400 block">Thu nhập</span><strong>${escapeHTML(app.income)}</strong></div>
           <div class="col-span-2 sm:col-span-3"><span class="text-slate-400 block">Địa chỉ</span><strong>${escapeHTML(app.address)}</strong></div>
           <div><span class="text-slate-400 block">Số tiền vay</span><strong class="text-blue-600">${formatVND(app.amount)}</strong></div>
-          <div><span class="text-slate-400 block">Kỳ hạn</span><strong>${app.term} tháng</strong></div>
+          <div><span class="text-slate-400 block">Kỳ hạn & Lãi suất</span><strong>${app.term} tháng (${mRate}%/tháng - ${aRate}%/năm)</strong></div>
           <div><span class="text-slate-400 block">Ngân hàng nhận</span><strong>${escapeHTML(app.bankName)} - ${escapeHTML(app.bankAccount)}</strong></div>
         </div>
 
@@ -436,7 +525,7 @@
     function exportCSV() {
       const apps = getLocalApps();
       if (apps.length === 0) return alert('Chưa có dữ liệu để xuất.');
-      const headers = ['MaHoSo', 'NgayTao', 'TrangThai', 'HoTen', 'SDT', 'CCCD', 'SoTienVay', 'KyHan', 'NganHang', 'SoTaiKhoan', 'DanhBaThamChieu'];
+      const headers = ['MaHoSo', 'NgayTao', 'TrangThai', 'HoTen', 'SDT', 'CCCD', 'SoTienVay', 'KyHan', 'LaiSuatThang', 'NganHang', 'SoTaiKhoan', 'DanhBaThamChieu'];
       const rows = apps.map(a => [
         a.id,
         new Date(a.createdAt).toLocaleString('vi-VN'),
@@ -446,6 +535,7 @@
         `"\t${a.cccd}"`,
         a.amount,
         a.term,
+        (a.monthlyRate !== undefined ? a.monthlyRate : 1.5) + '%',
         `"${a.bankName}"`,
         `"\t${a.bankAccount}"`,
         `"${(a.contacts || []).map(c => `${c.name}: ${c.tel}`).join(' | ')}"`
