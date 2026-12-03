@@ -57,6 +57,9 @@
     <!-- NỘI DUNG DASHBOARD ADMIN -->
     <div id="admin-dashboard" class="hidden space-y-4">
 
+      <!-- Cảnh báo lỗi Firebase nếu bị khóa quyền -->
+      <div id="firebase-alert-banner" class="hidden bg-red-50 border border-red-200 text-red-700 rounded-2xl p-3.5 text-xs leading-relaxed"></div>
+
       <!-- Thống kê tổng quan -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
@@ -88,7 +91,7 @@
             <button onclick="filterAdminApps('REJECTED')" class="admin-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600" data-filter="REJECTED">Từ chối</button>
           </div>
           <div class="flex gap-1.5">
-            <button onclick="syncFromFirebase()" class="px-3 py-1.5 bg-blue-50 text-blue-700 hover:bg-blue-100 rounded-lg text-xs font-bold">
+            <button onclick="syncFromFirebase(true)" class="px-3 py-1.5 bg-blue-50 text-blue-700 hover:bg-blue-100 rounded-lg text-xs font-bold">
               Đồng bộ Cloud
             </button>
             <button onclick="exportCSV()" class="px-3 py-1.5 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded-lg text-xs font-bold">
@@ -162,10 +165,7 @@
           <!-- Cấu hình Firebase -->
           <div class="space-y-2 pt-1">
             <h3 class="text-xs font-extrabold text-slate-800 uppercase">Cấu hình đồng bộ Cloud (Firebase Realtime Database)</h3>
-            <p class="text-xs text-slate-500">
-              Dán URL Firebase Realtime Database để đồng bộ hồ sơ, hạn mức & lãi suất từ máy Admin sang điện thoại khách hàng theo thời gian thực.
-            </p>
-            <input type="url" id="cfg-firebase-url" placeholder="https://your-project-default-rtdb.firebaseio.com" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-mono" />
+            <input type="url" id="cfg-firebase-url" placeholder="https://td5s-d3b2d-default-rtdb.asia-southeast1.firebasedatabase.app" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-mono" />
           </div>
 
           <!-- Tên thương hiệu & Mật khẩu -->
@@ -207,14 +207,22 @@
 
   <!-- ==================== JAVASCRIPT LOGIC ==================== -->
   <script>
+    const FIXED_FIREBASE_URL = 'https://td5s-d3b2d-default-rtdb.asia-southeast1.firebasedatabase.app';
+
     const DEFAULT_CONFIG = {
-      firebaseUrl: localStorage.getItem('https://td5s-d3b2d-default-rtdb.asia-southeast1.firebasedatabase.app/') || '',
+      firebaseUrl: FIXED_FIREBASE_URL,
       brandName: localStorage.getItem('cfg_brand_name') || 'VayNhanh247',
       adminPass: localStorage.getItem('cfg_admin_pass') || 'admin123',
       monthlyRate: 1.5,
       minAmount: 1000000,
       maxAmount: 30000000
     };
+
+    function getFirebaseBaseUrl() {
+      const saved = (localStorage.getItem('cfg_firebase_url') || '').trim();
+      const raw = saved.startsWith('https://') ? saved : DEFAULT_CONFIG.firebaseUrl;
+      return raw.replace(/\/+$/, '');
+    }
 
     function getSavedMonthlyRate() {
       const raw = localStorage.getItem('cfg_monthly_rate');
@@ -255,24 +263,27 @@
     }
 
     async function pushAppToFirebase(appRecord) {
-      const baseUrl = (localStorage.getItem('cfg_firebase_url') || DEFAULT_CONFIG.firebaseUrl).replace(/\/$/, '');
+      const baseUrl = getFirebaseBaseUrl();
       if (!baseUrl) return;
       try {
-        await fetch(`${baseUrl}/applications/${appRecord.id}.json`, {
+        const res = await fetch(`${baseUrl}/applications/${appRecord.id}.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(appRecord)
         });
+        if (!res.ok) {
+          alert('Firebase từ chối cập nhật (Mã ' + res.status + '). Hãy bật quyền .write = true trong tab Rules.');
+        }
       } catch (err) {
         console.error('Lỗi đồng bộ Firebase:', err);
       }
     }
 
     async function pushPublicConfigToFirebase(brandName, monthlyRate, minAmount, maxAmount) {
-      const baseUrl = (localStorage.getItem('cfg_firebase_url') || DEFAULT_CONFIG.firebaseUrl).replace(/\/$/, '');
+      const baseUrl = getFirebaseBaseUrl();
       if (!baseUrl) return;
       try {
-        await fetch(`${baseUrl}/public_config.json`, {
+        const res = await fetch(`${baseUrl}/public_config.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -283,6 +294,9 @@
             updatedAt: new Date().toISOString()
           })
         });
+        if (!res.ok) {
+          alert('Không lưu được cấu hình lên Firebase (Mã ' + res.status + '). Kiểm tra tab Rules trên Firebase.');
+        }
       } catch (err) {
         console.error('Lỗi đồng bộ cấu hình lên Firebase:', err);
       }
@@ -315,14 +329,14 @@
       document.getElementById('admin-login-card').classList.add('hidden');
       document.getElementById('admin-dashboard').classList.remove('hidden');
       document.getElementById('btn-admin-logout').classList.remove('hidden');
-      document.getElementById('cfg-firebase-url').value = localStorage.getItem('cfg_firebase_url') || DEFAULT_CONFIG.firebaseUrl;
+      document.getElementById('cfg-firebase-url').value = getFirebaseBaseUrl();
       document.getElementById('cfg-brand-name').value = localStorage.getItem('cfg_brand_name') || DEFAULT_CONFIG.brandName;
       document.getElementById('cfg-monthly-rate').value = getSavedMonthlyRate();
       document.getElementById('cfg-min-amount').value = getSavedMinAmount();
       document.getElementById('cfg-max-amount').value = getSavedMaxAmount();
       updateAmountPreviews();
       updateAnnualRatePreview();
-      syncFromFirebase();
+      syncFromFirebase(false);
     }
 
     function loginAdmin() {
@@ -346,7 +360,7 @@
     }
 
     async function saveAdminSettings() {
-      const fbUrl = document.getElementById('cfg-firebase-url').value.trim();
+      const fbUrl = document.getElementById('cfg-firebase-url').value.trim().replace(/\/+$/, '') || FIXED_FIREBASE_URL;
       const brand = document.getElementById('cfg-brand-name').value.trim() || 'VayNhanh247';
       const newPass = document.getElementById('cfg-new-pass').value.trim();
       const rateRaw = parseFloat(document.getElementById('cfg-monthly-rate').value);
@@ -376,17 +390,25 @@
 
       await pushPublicConfigToFirebase(brand, rateRaw, minAmount, maxAmount);
       alert(`Đã lưu cấu hình!\n- Hạn mức vay: ${formatVND(minAmount)} – ${formatVND(maxAmount)}\n- Lãi suất: ${rateRaw}%/tháng (${+(rateRaw * 12).toFixed(2)}%/năm)`);
-      syncFromFirebase();
+      syncFromFirebase(false);
     }
 
-    async function syncFromFirebase() {
-      const baseUrl = (localStorage.getItem('cfg_firebase_url') || DEFAULT_CONFIG.firebaseUrl).replace(/\/$/, '');
+    async function syncFromFirebase(manualClick = false) {
+      const baseUrl = getFirebaseBaseUrl();
+      const banner = document.getElementById('firebase-alert-banner');
       if (!baseUrl) {
         renderAdminList();
         return;
       }
       try {
         const res = await fetch(`${baseUrl}/applications.json`);
+        if (!res.ok) {
+          banner.classList.remove('hidden');
+          banner.innerHTML = `<strong>Lỗi kết nối Firebase (Mã ${res.status}):</strong> Firebase đang khóa quyền đọc/ghi. Hãy vào Firebase Console &rarr; <strong>Realtime Database</strong> &rarr; tab <strong>Rules</strong>, đặt <code>".read": true</code> và <code>".write": true</code> rồi bấm <strong>Publish</strong>.`;
+          renderAdminList();
+          return;
+        }
+        banner.classList.add('hidden');
         const data = await res.json();
         if (data && typeof data === 'object') {
           const cloudApps = Object.values(data);
@@ -396,10 +418,14 @@
           cloudApps.forEach(a => map.set(a.id, a));
           const merged = Array.from(map.values()).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
           saveLocalApps(merged);
+          if (manualClick) alert(`Đã đồng bộ thành công ${cloudApps.length} hồ sơ từ Cloud!`);
+        } else if (manualClick) {
+          alert('Kết nối Firebase thành công! Hiện chưa có hồ sơ nào trên Cloud.');
         }
         renderAdminList();
       } catch (err) {
-        console.error('Lỗi tải dữ liệu Firebase:', err);
+        banner.classList.remove('hidden');
+        banner.textContent = 'Không thể kết nối tới Firebase: ' + err.message;
         renderAdminList();
       }
     }
@@ -575,7 +601,7 @@
       if (!confirm('Bạn chắc chắn muốn xóa vĩnh viễn hồ sơ này?')) return;
       const apps = getLocalApps().filter(a => a.id !== appId);
       saveLocalApps(apps);
-      const baseUrl = (localStorage.getItem('cfg_firebase_url') || DEFAULT_CONFIG.firebaseUrl).replace(/\/$/, '');
+      const baseUrl = getFirebaseBaseUrl();
       if (baseUrl) {
         try { await fetch(`${baseUrl}/applications/${appId}.json`, { method: 'DELETE' }); } catch {}
       }
