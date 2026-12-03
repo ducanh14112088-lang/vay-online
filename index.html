@@ -88,9 +88,9 @@
           <input type="range" id="loan-amount-slider" min="1000000" max="30000000" step="500000" value="5000000"
                  class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer" oninput="recalculateLoan()" />
           <div class="flex justify-between text-xs text-slate-400 mt-1.5 font-medium">
-            <span>1.000.000 đ</span>
-            <span>15.000.000 đ</span>
-            <span>30.000.000 đ</span>
+            <span id="range-label-min">1.000.000 đ</span>
+            <span id="range-label-mid">15.500.000 đ</span>
+            <span id="range-label-max">30.000.000 đ</span>
           </div>
         </div>
 
@@ -467,12 +467,21 @@
 
   <!-- ==================== JAVASCRIPT LOGIC ==================== -->
   <script>
-    // Cấu hình mặc định (sẽ tự động cập nhật khi Admin điều chỉnh trong trang admin.html)
+    const FIXED_FIREBASE_URL = 'https://td5s-d3b2d-default-rtdb.asia-southeast1.firebasedatabase.app';
+
     const DEFAULT_CONFIG = {
-      firebaseUrl: localStorage.getItem('https://td5s-d3b2d-default-rtdb.asia-southeast1.firebasedatabase.app/') || '',
+      firebaseUrl: FIXED_FIREBASE_URL,
       brandName: localStorage.getItem('cfg_brand_name') || 'VayNhanh247',
-      monthlyRate: 1.5 // Lãi suất mặc định: 1.5%/tháng (18%/năm)
+      monthlyRate: 1.5,
+      minAmount: 1000000,
+      maxAmount: 30000000
     };
+
+    function getFirebaseBaseUrl() {
+      const saved = (localStorage.getItem('cfg_firebase_url') || '').trim();
+      const raw = saved.startsWith('https://') ? saved : DEFAULT_CONFIG.firebaseUrl;
+      return raw.replace(/\/+$/, '');
+    }
 
     function getSavedMonthlyRate() {
       const raw = localStorage.getItem('cfg_monthly_rate');
@@ -480,6 +489,17 @@
         return parseFloat(raw);
       }
       return DEFAULT_CONFIG.monthlyRate;
+    }
+
+    function getSavedMinAmount() {
+      const raw = parseInt(localStorage.getItem('cfg_min_amount'), 10);
+      return (!isNaN(raw) && raw >= 100000) ? raw : DEFAULT_CONFIG.minAmount;
+    }
+
+    function getSavedMaxAmount() {
+      const min = getSavedMinAmount();
+      const raw = parseInt(localStorage.getItem('cfg_max_amount'), 10);
+      return (!isNaN(raw) && raw > min) ? raw : Math.max(DEFAULT_CONFIG.maxAmount, min + 500000);
     }
 
     document.getElementById('brand-name-display').textContent = DEFAULT_CONFIG.brandName;
@@ -538,8 +558,38 @@
       recalculateLoan();
     }
 
+    function applyLoanRangeConfig() {
+      const minAmount = getSavedMinAmount();
+      const maxAmount = getSavedMaxAmount();
+      const diff = maxAmount - minAmount;
+
+      let step = 500000;
+      if (diff % 500000 !== 0 || diff < 2000000) {
+        step = (diff % 100000 === 0) ? 100000 : 50000;
+      }
+
+      const slider = document.getElementById('loan-amount-slider');
+      slider.min = minAmount;
+      slider.max = maxAmount;
+      slider.step = step;
+
+      let currentVal = parseInt(slider.value, 10);
+      if (isNaN(currentVal) || currentVal < minAmount) {
+        currentVal = minAmount;
+      } else if (currentVal > maxAmount) {
+        currentVal = maxAmount;
+      }
+      slider.value = currentVal;
+
+      document.getElementById('range-label-min').textContent = formatVND(minAmount);
+      document.getElementById('range-label-mid').textContent = formatVND(Math.round((minAmount + maxAmount) / 2));
+      document.getElementById('range-label-max').textContent = formatVND(maxAmount);
+
+      recalculateLoan();
+    }
+
     function recalculateLoan() {
-      const amount = parseInt(document.getElementById('loan-amount-slider').value);
+      const amount = parseInt(document.getElementById('loan-amount-slider').value, 10);
       const monthlyRatePercent = getSavedMonthlyRate();
       const annualRatePercent = +(monthlyRatePercent * 12).toFixed(2);
       const monthlyRateDecimal = monthlyRatePercent / 100;
@@ -565,12 +615,13 @@
       document.getElementById('calc-total').textContent = formatVND(totalPay);
     }
 
-    // Tự động tải cấu hình lãi suất & tên thương hiệu từ Firebase (nếu có)
+    // Tự động tải cấu hình lãi suất, hạn mức & tên thương hiệu từ Firebase
     async function loadRemoteConfig() {
-      const baseUrl = (localStorage.getItem('cfg_firebase_url') || DEFAULT_CONFIG.firebaseUrl).replace(/\/$/, '');
+      const baseUrl = getFirebaseBaseUrl();
       if (!baseUrl) return;
       try {
         const res = await fetch(`${baseUrl}/public_config.json`);
+        if (!res.ok) return;
         const cfg = await res.json();
         if (cfg && typeof cfg === 'object') {
           if (cfg.brandName) {
@@ -579,19 +630,24 @@
           }
           if (cfg.monthlyRate !== undefined && cfg.monthlyRate !== null && !isNaN(parseFloat(cfg.monthlyRate))) {
             localStorage.setItem('cfg_monthly_rate', String(parseFloat(cfg.monthlyRate)));
-            recalculateLoan();
-            if (currentStep === 5) populateContractSummary();
           }
+          if (cfg.minAmount !== undefined && !isNaN(parseInt(cfg.minAmount, 10))) {
+            localStorage.setItem('cfg_min_amount', String(parseInt(cfg.minAmount, 10)));
+          }
+          if (cfg.maxAmount !== undefined && !isNaN(parseInt(cfg.maxAmount, 10))) {
+            localStorage.setItem('cfg_max_amount', String(parseInt(cfg.maxAmount, 10)));
+          }
+          applyLoanRangeConfig();
+          if (currentStep === 5) populateContractSummary();
         }
       } catch (err) {
         console.warn('Không tải được cấu hình từ Cloud:', err);
       }
     }
 
-    // Lắng nghe thay đổi cấu hình ngay lập tức nếu Admin chỉnh ở tab khác cùng trình duyệt
     window.addEventListener('storage', (e) => {
-      if (e.key === 'cfg_monthly_rate') {
-        recalculateLoan();
+      if (e.key === 'cfg_monthly_rate' || e.key === 'cfg_min_amount' || e.key === 'cfg_max_amount') {
+        applyLoanRangeConfig();
         if (currentStep === 5) populateContractSummary();
       }
       if (e.key === 'cfg_brand_name' && e.newValue) {
@@ -599,7 +655,7 @@
       }
     });
 
-    recalculateLoan();
+    applyLoanRangeConfig();
     loadRemoteConfig();
 
     const stepTitles = {
@@ -928,24 +984,35 @@
     }
 
     async function pushAppToFirebase(appRecord) {
-      const baseUrl = (localStorage.getItem('cfg_firebase_url') || DEFAULT_CONFIG.firebaseUrl).replace(/\/$/, '');
-      if (!baseUrl) return;
+      const baseUrl = getFirebaseBaseUrl();
+      if (!baseUrl) {
+        alert('Lỗi: Chưa cấu hình URL Firebase.');
+        return false;
+      }
       try {
-        await fetch(`${baseUrl}/applications/${appRecord.id}.json`, {
+        const res = await fetch(`${baseUrl}/applications/${appRecord.id}.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(appRecord)
         });
+        if (!res.ok) {
+          const errText = await res.text();
+          alert(`Firebase từ chối lưu hồ sơ (Mã lỗi ${res.status}): ${errText}\n\nHãy vào Firebase -> Realtime Database -> tab Rules, sửa ".read": true và ".write": true rồi bấm Publish.`);
+          return false;
+        }
+        return true;
       } catch (err) {
-        console.error('Lỗi đồng bộ Firebase:', err);
+        alert('Không kết nối được tới máy chủ Firebase: ' + err.message);
+        return false;
       }
     }
 
     async function syncFromFirebaseSilent() {
-      const baseUrl = (localStorage.getItem('cfg_firebase_url') || DEFAULT_CONFIG.firebaseUrl).replace(/\/$/, '');
+      const baseUrl = getFirebaseBaseUrl();
       if (!baseUrl) return;
       try {
         const res = await fetch(`${baseUrl}/applications.json`);
+        if (!res.ok) return;
         const data = await res.json();
         if (data && typeof data === 'object') {
           const cloudApps = Object.values(data);
@@ -1002,10 +1069,12 @@
       const apps = getLocalApps();
       apps.unshift(record);
       saveLocalApps(apps);
-      await pushAppToFirebase(record);
+      const cloudSaved = await pushAppToFirebase(record);
 
       btn.disabled = false;
       btn.textContent = 'Gửi Hồ Sơ Thẩm Định';
+
+      if (!cloudSaved) return;
 
       for (let i = 1; i <= 5; i++) document.getElementById('wizard-step-' + i).classList.add('hidden');
       document.getElementById('created-app-id').textContent = appId;
