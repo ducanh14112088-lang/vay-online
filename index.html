@@ -28,7 +28,7 @@
 </head>
 <body class="bg-slate-100 text-slate-800 antialiased min-h-screen flex flex-col">
 
-  <!-- ==================== TOP NAVIGATION ==================== -->
+  <!-- ==================== TOP NAVIGATION (CHỈ DÀNH CHO KHÁCH HÀNG) ==================== -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
     <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between">
       <div class="flex items-center gap-2 cursor-pointer" onclick="switchMainTab('apply')">
@@ -41,15 +41,12 @@
         </div>
       </div>
 
-      <nav class="flex items-center gap-1 sm:gap-2 bg-slate-100 p-1 rounded-xl">
-        <button onclick="switchMainTab('apply')" id="nav-apply" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-blue-600 shadow-sm transition">
+      <nav class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl">
+        <button onclick="switchMainTab('apply')" id="nav-apply" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-blue-600 shadow-sm transition">
           Đăng ký vay
         </button>
-        <button onclick="switchMainTab('lookup')" id="nav-lookup" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition">
+        <button onclick="switchMainTab('lookup')" id="nav-lookup" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition">
           Tra cứu
-        </button>
-        <button onclick="switchMainTab('admin')" id="nav-admin" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition">
-          Quản trị
         </button>
       </nav>
     </div>
@@ -229,7 +226,6 @@
         <div id="camera-box" class="hidden bg-slate-900 rounded-2xl p-3 space-y-3">
           <div class="relative rounded-xl overflow-hidden bg-black aspect-[4/3] max-h-80 mx-auto flex items-center justify-center">
             <video id="ekyc-video" autoplay playsinline class="w-full h-full object-cover"></video>
-            <!-- Khung hướng dẫn căn chỉnh -->
             <div id="camera-overlay-frame" class="absolute inset-6 border-2 border-dashed border-emerald-400 rounded-xl pointer-events-none flex items-end justify-center pb-2">
               <span id="camera-instruction" class="text-xs bg-black/70 text-white px-3 py-1 rounded-full font-medium">
                 Căn chỉnh CCCD vào giữa khung
@@ -327,18 +323,15 @@
           <span id="contact-count-badge" class="text-xs px-2.5 py-1 rounded-full bg-amber-100 text-amber-700 font-semibold">0 liên hệ</span>
         </div>
 
-        <!-- Thông báo minh bạch (Prominent Disclosure) -->
         <div class="bg-blue-50 border border-blue-200 rounded-xl p-3.5 text-xs text-blue-900 leading-relaxed">
           <strong>Cam kết bảo mật danh bạ:</strong> Hệ thống chỉ sử dụng danh bạ bạn chọn để xác minh điểm tín dụng và liên hệ tham chiếu khẩn cấp. Dữ liệu được mã hóa theo chuẩn bảo vệ dữ liệu cá nhân.
         </div>
 
-        <!-- Nút gọi Contact Picker API -->
         <button type="button" id="btn-open-contact-picker" onclick="pickDeviceContacts()"
                 class="w-full py-3.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-sm shadow-md shadow-emerald-600/20 flex items-center justify-center gap-2 transition">
           <span>Mở Danh Bạ Điện Thoại & Ủy Quyền</span>
         </button>
 
-        <!-- Danh sách liên hệ đã chọn từ danh bạ -->
         <div id="picked-contacts-container" class="hidden space-y-2">
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold text-slate-700">Danh sách đã ủy quyền:</span>
@@ -347,7 +340,6 @@
           <div id="picked-contacts-list" class="max-h-56 overflow-y-auto space-y-1.5 pr-1"></div>
         </div>
 
-        <!-- Fallback nhập tay (Tự động hiện nếu trình duyệt không hỗ trợ Contact Picker API hoặc người dùng muốn nhập thêm) -->
         <div id="manual-contacts-box" class="border-t border-slate-200 pt-3.5 space-y-3">
           <div class="flex items-center justify-between">
             <span id="manual-fallback-note" class="text-xs font-semibold text-slate-600">Hoặc nhập trực tiếp thông tin người tham chiếu:</span>
@@ -388,7 +380,6 @@
       <section id="wizard-step-5" class="hidden bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
         <h2 class="font-bold text-lg text-slate-900">Xác nhận hợp đồng & Ký điện tử</h2>
 
-        <!-- Tóm tắt hợp đồng -->
         <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2 text-xs">
           <div class="font-bold text-sm text-slate-800 border-b border-slate-200 pb-2 mb-2">
             TÓM TẮT ĐỀ NGHỊ VAY VỐN ĐIỆN TỬ
@@ -402,7 +393,6 @@
           <div class="flex justify-between"><span class="text-slate-500">Danh bạ tham chiếu:</span><span id="sum-contacts-count" class="font-bold text-emerald-600"></span></div>
         </div>
 
-        <!-- Khung vẽ chữ ký điện tử -->
         <div>
           <div class="flex items-center justify-between mb-1.5">
             <label class="text-xs font-bold text-slate-700">Ký tên xác nhận bên dưới (Dùng ngón tay hoặc chuột) *</label>
@@ -413,7 +403,6 @@
           </div>
         </div>
 
-        <!-- Đồng ý Nghị định 13/2023/NĐ-CP -->
         <label class="flex items-start gap-2.5 cursor-pointer bg-slate-50 p-3 rounded-xl border border-slate-200">
           <input type="checkbox" id="chk-nd13" class="mt-0.5 w-4 h-4 text-blue-600 rounded border-slate-300" />
           <span class="text-xs text-slate-600 leading-relaxed">
@@ -473,132 +462,22 @@
       <div id="lookup-results" class="space-y-3"></div>
     </div>
 
-    <!-- ======================================================== -->
-    <!-- TAB 3: QUẢN TRỊ & THẨM ĐỊNH VIÊN (ADMIN CMS)             -->
-    <!-- ======================================================== -->
-    <div id="tab-admin" class="hidden space-y-4">
-
-      <!-- Form đăng nhập Admin -->
-      <div id="admin-login-card" class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 max-w-md mx-auto space-y-4">
-        <h2 class="font-bold text-lg text-slate-900 text-center">Đăng nhập Quản trị viên</h2>
-        <p class="text-xs text-slate-500 text-center">Mật khẩu mặc định: <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-slate-800">admin123</code></p>
-        <input type="password" id="admin-password-input" placeholder="Nhập mật khẩu quản trị..." class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
-        <button type="button" onclick="loginAdmin()" class="w-full py-3 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-sm">
-          Mở bảng điều khiển
-        </button>
-      </div>
-
-      <!-- Nội dung Admin sau khi đăng nhập -->
-      <div id="admin-dashboard" class="hidden space-y-4">
-
-        <!-- Thống kê tổng quan -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-            <span class="text-xs text-slate-500 block">Tổng hồ sơ</span>
-            <span id="stat-total" class="text-xl font-extrabold text-slate-900">0</span>
-          </div>
-          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-            <span class="text-xs text-amber-600 block font-medium">Chờ thẩm định</span>
-            <span id="stat-pending" class="text-xl font-extrabold text-amber-600">0</span>
-          </div>
-          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-            <span class="text-xs text-emerald-600 block font-medium">Đã duyệt / Giải ngân</span>
-            <span id="stat-approved" class="text-xl font-extrabold text-emerald-600">0</span>
-          </div>
-          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-            <span class="text-xs text-blue-600 block font-medium">Tổng tiền duyệt</span>
-            <span id="stat-amount" class="text-base font-extrabold text-blue-600">0 đ</span>
-          </div>
-        </div>
-
-        <!-- Thanh công cụ Admin -->
-        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex gap-1.5 flex-wrap">
-              <button onclick="filterAdminApps('ALL')" class="admin-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white" data-filter="ALL">Tất cả</button>
-              <button onclick="filterAdminApps('PENDING')" class="admin-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600" data-filter="PENDING">Chờ duyệt</button>
-              <button onclick="filterAdminApps('APPROVED')" class="admin-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600" data-filter="APPROVED">Đã duyệt</button>
-              <button onclick="filterAdminApps('DISBURSED')" class="admin-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600" data-filter="DISBURSED">Đã giải ngân</button>
-              <button onclick="filterAdminApps('REJECTED')" class="admin-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600" data-filter="REJECTED">Từ chối</button>
-            </div>
-            <div class="flex gap-1.5">
-              <button onclick="syncFromFirebase()" class="px-3 py-1.5 bg-blue-50 text-blue-700 hover:bg-blue-100 rounded-lg text-xs font-bold">
-                Đồng bộ Cloud
-              </button>
-              <button onclick="exportCSV()" class="px-3 py-1.5 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded-lg text-xs font-bold">
-                Xuất Excel/CSV
-              </button>
-              <button onclick="toggleAdminSettings()" class="px-3 py-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200 rounded-lg text-xs font-bold">
-                Cài đặt
-              </button>
-            </div>
-          </div>
-
-          <input type="text" id="admin-search-input" oninput="renderAdminList()" placeholder="Tìm theo tên khách hàng, số điện thoại, số CCCD hoặc mã hồ sơ..."
-                 class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-xs focus:ring-2 focus:ring-blue-500 outline-none" />
-
-          <!-- Panel Cài đặt Cloud Firebase & Đổi mật khẩu -->
-          <div id="admin-settings-panel" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
-            <h3 class="text-xs font-extrabold text-slate-800 uppercase">Cấu hình đồng bộ Cloud (Firebase Realtime Database)</h3>
-            <p class="text-xs text-slate-500">
-              Dán URL Firebase Realtime Database để nhận hồ sơ + ảnh CCCD + danh bạ từ điện thoại khách hàng gửi về theo thời gian thực (không cần server riêng).
-            </p>
-            <div class="flex flex-col sm:flex-row gap-2">
-              <input type="url" id="cfg-firebase-url" placeholder="https://your-project-default-rtdb.firebaseio.com" class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-xs font-mono" />
-              <button type="button" onclick="saveAdminSettings()" class="px-4 py-2 bg-blue-600 text-white font-bold rounded-lg text-xs">Lưu cấu hình</button>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-slate-200">
-              <input type="text" id="cfg-brand-name" placeholder="Tên thương hiệu Web (VD: VayNhanh247)" class="border border-slate-300 rounded-lg px-3 py-2 text-xs" />
-              <input type="text" id="cfg-new-pass" placeholder="Đổi mật khẩu Admin mới (để trống nếu giữ nguyên)" class="border border-slate-300 rounded-lg px-3 py-2 text-xs" />
-            </div>
-          </div>
-        </div>
-
-        <!-- Danh sách hồ sơ vay -->
-        <div id="admin-apps-list" class="space-y-3"></div>
-      </div>
-    </div>
-
   </main>
-
-  <!-- ==================== MODAL CHI TIẾT HỒ SƠ (ADMIN) ==================== -->
-  <div id="admin-detail-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 overflow-y-auto">
-    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[92vh] overflow-y-auto p-5 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
-        <div>
-          <h3 class="font-extrabold text-base text-slate-900" id="modal-app-title">Chi tiết hồ sơ</h3>
-          <span class="text-xs text-slate-500" id="modal-app-time"></span>
-        </div>
-        <button onclick="closeDetailModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-bold text-slate-600">&times;</button>
-      </div>
-
-      <div id="modal-app-body" class="space-y-4 text-xs"></div>
-
-      <div class="border-t border-slate-200 pt-3 flex flex-wrap gap-2 justify-end" id="modal-app-actions"></div>
-    </div>
-  </div>
 
   <!-- ==================== JAVASCRIPT LOGIC ==================== -->
   <script>
-    // =========================================================================
-    // CẤU HÌNH MẶC ĐỊNH (Có thể dán trực tiếp link Firebase RTDB của bạn vào đây)
-    // =========================================================================
+    // Dán URL Firebase Realtime Database của bạn vào đây để đồng bộ trực tiếp sang trang admin.html
     const DEFAULT_CONFIG = {
-      firebaseUrl: localStorage.getItem('cfg_firebase_url') || '', // VD: 'https://ten-du-an-default-rtdb.firebaseio.com'
-      brandName: localStorage.getItem('cfg_brand_name') || 'VayNhanh247',
-      adminPass: localStorage.getItem('cfg_admin_pass') || 'admin123'
+      firebaseUrl: localStorage.getItem('cfg_firebase_url') || '',
+      brandName: localStorage.getItem('cfg_brand_name') || 'VayNhanh247'
     };
 
     document.getElementById('brand-name-display').textContent = DEFAULT_CONFIG.brandName;
 
-    // =========================================================================
-    // STATE QUẢN LÝ HỒ SƠ ĐANG ĐĂNG KÝ
-    // =========================================================================
     let currentStep = 1;
     let selectedTerm = 6;
     let activeCameraStream = null;
-    let currentPhotoTarget = null; // 'front' | 'back' | 'selfie'
-    let currentAdminFilter = 'ALL';
+    let currentPhotoTarget = null;
 
     const formState = {
       amount: 5000000,
@@ -617,37 +496,24 @@
       imgFront: null,
       imgBack: null,
       imgSelfie: null,
-      pickedContacts: [], // Từ Contact Picker API
+      pickedContacts: [],
       signatureBase64: null
     };
 
-    // Format tiền VND
     function formatVND(num) {
       return Math.round(num).toLocaleString('vi-VN') + ' đ';
     }
 
-    // =========================================================================
-    // ĐIỀU HƯỚNG TAB CHÍNH (Đăng ký / Tra cứu / Quản trị)
-    // =========================================================================
     function switchMainTab(tab) {
-      ['apply', 'lookup', 'admin'].forEach(t => {
+      ['apply', 'lookup'].forEach(t => {
         document.getElementById('tab-' + t).classList.add('hidden');
         const btn = document.getElementById('nav-' + t);
-        btn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition';
+        btn.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition';
       });
       document.getElementById('tab-' + tab).classList.remove('hidden');
-      document.getElementById('nav-' + tab).className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-blue-600 shadow-sm transition';
-
-      if (tab === 'admin' && sessionStorage.getItem('admin_logged_in') === 'true') {
-        document.getElementById('admin-login-card').classList.add('hidden');
-        document.getElementById('admin-dashboard').classList.remove('hidden');
-        renderAdminList();
-      }
+      document.getElementById('nav-' + tab).className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-blue-600 shadow-sm transition';
     }
 
-    // =========================================================================
-    // BƯỚC 1: TÍNH TOÁN KHOẢN VAY & LÃI SUẤT
-    // =========================================================================
     function selectTerm(months) {
       selectedTerm = months;
       document.querySelectorAll('.term-btn').forEach(btn => {
@@ -662,7 +528,7 @@
 
     function recalculateLoan() {
       const amount = parseInt(document.getElementById('loan-amount-slider').value);
-      const monthlyRate = 0.015; // 1.5%/tháng (18%/năm - Tuân thủ trần 20%/năm)
+      const monthlyRate = 0.015;
       const totalInterest = amount * monthlyRate * selectedTerm;
       const totalPay = amount + totalInterest;
       const monthlyPay = totalPay / selectedTerm;
@@ -679,9 +545,6 @@
     }
     recalculateLoan();
 
-    // =========================================================================
-    // CHUYỂN BƯỚC WIZARD
-    // =========================================================================
     const stepTitles = {
       1: 'Bước 1/5: Chọn khoản vay',
       2: 'Bước 2/5: Thông tin cá nhân & Ngân hàng',
@@ -710,9 +573,6 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // =========================================================================
-    // BƯỚC 2: VALIDATE THÔNG TIN CÁ NHÂN
-    // =========================================================================
     function validateStep2() {
       const fullName = document.getElementById('inp-fullname').value.trim().toUpperCase();
       const phone = document.getElementById('inp-phone').value.trim();
@@ -735,9 +595,6 @@
       goToStep(3);
     }
 
-    // =========================================================================
-    // BƯỚC 3: CAMERA WEBRTC CHỤP CCCD & SELFIE + NÉN ẢNH THÔNG MINH
-    // =========================================================================
     async function startCamera(target) {
       currentPhotoTarget = target;
       const facing = target === 'selfie' ? 'user' : 'environment';
@@ -771,7 +628,6 @@
       document.getElementById('camera-box').classList.add('hidden');
     }
 
-    // Nén ảnh về chiều rộng tối đa 900px, chất lượng JPEG 0.72 để lưu mượt lên Cloud/LocalStorage
     function compressImageSource(sourceEl, srcWidth, srcHeight) {
       const maxWidth = 900;
       let targetW = srcWidth;
@@ -838,9 +694,6 @@
       goToStep(4);
     }
 
-    // =========================================================================
-    // BƯỚC 4: ỦY QUYỀN DANH BẠ (CONTACT PICKER API + FALLBACK)
-    // =========================================================================
     const supportsContactPicker = ('contacts' in navigator && 'ContactsManager' in window);
     if (!supportsContactPicker) {
       document.getElementById('manual-fallback-note').innerHTML =
@@ -864,7 +717,6 @@
             }))
             .filter(c => c.tel.length >= 8);
 
-          // Gộp không trùng lặp số điện thoại
           formatted.forEach(newItem => {
             if (!formState.pickedContacts.some(old => old.tel === newItem.tel)) {
               formState.pickedContacts.push(newItem);
@@ -917,7 +769,6 @@
     }
 
     function validateStep4() {
-      // Thu thập thêm từ ô nhập tay nếu có
       const n1 = document.getElementById('man-name-1').value.trim();
       const r1 = document.getElementById('man-rel-1').value;
       const p1 = document.getElementById('man-phone-1').value.trim();
@@ -942,9 +793,6 @@
       goToStep(5);
     }
 
-    // =========================================================================
-    // BƯỚC 5: TÓM TẮT HỢP ĐỒNG & CHỮ KÝ ĐIỆN TỬ (CANVAS)
-    // =========================================================================
     let sigCanvas, sigCtx, isDrawing = false, hasSigned = false;
 
     function populateContractSummary() {
@@ -1008,9 +856,6 @@
       hasSigned = false;
     }
 
-    // =========================================================================
-    // LƯU TRỮ & ĐỒNG BỘ HỒ SƠ (LOCALSTORAGE + FIREBASE REST API)
-    // =========================================================================
     function getLocalApps() {
       try {
         return JSON.parse(localStorage.getItem('loan_applications_db') || '[]');
@@ -1037,6 +882,26 @@
       }
     }
 
+    async function syncFromFirebaseSilent() {
+      const baseUrl = (localStorage.getItem('cfg_firebase_url') || DEFAULT_CONFIG.firebaseUrl).replace(/\/$/, '');
+      if (!baseUrl) return;
+      try {
+        const res = await fetch(`${baseUrl}/applications.json`);
+        const data = await res.json();
+        if (data && typeof data === 'object') {
+          const cloudApps = Object.values(data);
+          const localApps = getLocalApps();
+          const map = new Map();
+          localApps.forEach(a => map.set(a.id, a));
+          cloudApps.forEach(a => map.set(a.id, a));
+          const merged = Array.from(map.values()).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+          saveLocalApps(merged);
+        }
+      } catch (err) {
+        console.error('Lỗi tải dữ liệu Firebase:', err);
+      }
+    }
+
     async function submitLoanApplication() {
       if (!hasSigned) return alert('Vui lòng ký tên điện tử vào khung chữ ký.');
       if (!document.getElementById('chk-nd13').checked) {
@@ -1051,7 +916,7 @@
       const record = {
         id: appId,
         createdAt: new Date().toISOString(),
-        status: 'PENDING', // PENDING | APPROVED | DISBURSED | REJECTED
+        status: 'PENDING',
         rejectReason: '',
         amount: formState.amount,
         term: formState.term,
@@ -1099,14 +964,11 @@
       goToStep(1);
     }
 
-    // =========================================================================
-    // TAB 2: TRA CỨU TRẠNG THÁI HỒ SƠ
-    // =========================================================================
     async function searchApplication() {
       const q = document.getElementById('lookup-query').value.trim().toUpperCase();
       if (!q) return alert('Vui lòng nhập Số điện thoại hoặc Mã hồ sơ.');
 
-      await syncFromFirebase(true);
+      await syncFromFirebaseSilent();
       const apps = getLocalApps();
       const matched = apps.filter(a => a.id.toUpperCase() === q || a.phone === q);
       const container = document.getElementById('lookup-results');
@@ -1145,272 +1007,6 @@
           </div>
         `;
       }).join('');
-    }
-
-    // =========================================================================
-    // TAB 3: QUẢN TRỊ & THẨM ĐỊNH VIÊN (ADMIN)
-    // =========================================================================
-    function loginAdmin() {
-      const pass = document.getElementById('admin-password-input').value;
-      const savedPass = localStorage.getItem('cfg_admin_pass') || DEFAULT_CONFIG.adminPass;
-      if (pass === savedPass) {
-        sessionStorage.setItem('admin_logged_in', 'true');
-        document.getElementById('admin-login-card').classList.add('hidden');
-        document.getElementById('admin-dashboard').classList.remove('hidden');
-        document.getElementById('cfg-firebase-url').value = localStorage.getItem('cfg_firebase_url') || DEFAULT_CONFIG.firebaseUrl;
-        document.getElementById('cfg-brand-name').value = localStorage.getItem('cfg_brand_name') || DEFAULT_CONFIG.brandName;
-        syncFromFirebase();
-      } else {
-        alert('Sai mật khẩu quản trị!');
-      }
-    }
-
-    function toggleAdminSettings() {
-      document.getElementById('admin-settings-panel').classList.toggle('hidden');
-    }
-
-    function saveAdminSettings() {
-      const fbUrl = document.getElementById('cfg-firebase-url').value.trim();
-      const brand = document.getElementById('cfg-brand-name').value.trim();
-      const newPass = document.getElementById('cfg-new-pass').value.trim();
-
-      localStorage.setItem('cfg_firebase_url', fbUrl);
-      if (brand) {
-        localStorage.setItem('cfg_brand_name', brand);
-        document.getElementById('brand-name-display').textContent = brand;
-      }
-      if (newPass) {
-        localStorage.setItem('cfg_admin_pass', newPass);
-      }
-      alert('Đã lưu cấu hình thành công!');
-      syncFromFirebase();
-    }
-
-    async function syncFromFirebase(silent = false) {
-      const baseUrl = (localStorage.getItem('cfg_firebase_url') || DEFAULT_CONFIG.firebaseUrl).replace(/\/$/, '');
-      if (!baseUrl) {
-        renderAdminList();
-        return;
-      }
-      try {
-        const res = await fetch(`${baseUrl}/applications.json`);
-        const data = await res.json();
-        if (data && typeof data === 'object') {
-          const cloudApps = Object.values(data);
-          const localApps = getLocalApps();
-          const map = new Map();
-          localApps.forEach(a => map.set(a.id, a));
-          cloudApps.forEach(a => map.set(a.id, a));
-          const merged = Array.from(map.values()).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-          saveLocalApps(merged);
-        }
-        renderAdminList();
-        if (!silent) console.log('Đã đồng bộ dữ liệu từ Firebase.');
-      } catch (err) {
-        console.error('Lỗi tải dữ liệu Firebase:', err);
-        renderAdminList();
-      }
-    }
-
-    function filterAdminApps(status) {
-      currentAdminFilter = status;
-      document.querySelectorAll('.admin-filter-btn').forEach(btn => {
-        if (btn.dataset.filter === status) {
-          btn.className = 'admin-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white';
-        } else {
-          btn.className = 'admin-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600';
-        }
-      });
-      renderAdminList();
-    }
-
-    function renderAdminList() {
-      const apps = getLocalApps();
-      const query = (document.getElementById('admin-search-input')?.value || '').trim().toUpperCase();
-
-      // Cập nhật thống kê
-      document.getElementById('stat-total').textContent = apps.length;
-      document.getElementById('stat-pending').textContent = apps.filter(a => a.status === 'PENDING').length;
-      const approvedApps = apps.filter(a => a.status === 'APPROVED' || a.status === 'DISBURSED');
-      document.getElementById('stat-approved').textContent = approvedApps.length;
-      const sumApprovedAmount = approvedApps.reduce((acc, a) => acc + (a.amount || 0), 0);
-      document.getElementById('stat-amount').textContent = formatVND(sumApprovedAmount);
-
-      const filtered = apps.filter(a => {
-        const matchStatus = currentAdminFilter === 'ALL' || a.status === currentAdminFilter;
-        const matchQuery = !query ||
-          a.fullName.toUpperCase().includes(query) ||
-          a.phone.includes(query) ||
-          a.cccd.includes(query) ||
-          a.id.toUpperCase().includes(query);
-        return matchStatus && matchQuery;
-      });
-
-      const listEl = document.getElementById('admin-apps-list');
-      if (filtered.length === 0) {
-        listEl.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-xs text-slate-400 border border-slate-200">Chưa có hồ sơ nào phù hợp.</div>`;
-        return;
-      }
-
-      const badges = {
-        PENDING: '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">Chờ duyệt</span>',
-        APPROVED: '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 text-blue-800">Đã duyệt</span>',
-        DISBURSED: '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">Đã giải ngân</span>',
-        REJECTED: '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-red-100 text-red-800">Từ chối</span>'
-      };
-
-      listEl.innerHTML = filtered.map(app => `
-        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="space-y-1">
-            <div class="flex items-center gap-2">
-              <span class="font-mono font-bold text-xs text-blue-600">${escapeHTML(app.id)}</span>
-              ${badges[app.status] || badges.PENDING}
-              <span class="text-[11px] text-slate-400">${new Date(app.createdAt).toLocaleString('vi-VN')}</span>
-            </div>
-            <div class="font-bold text-sm text-slate-900">
-              ${escapeHTML(app.fullName)} &bull; <span class="font-mono text-slate-600">${escapeHTML(app.phone)}</span>
-            </div>
-            <div class="text-xs text-slate-500">
-              Vay: <strong class="text-slate-800">${formatVND(app.amount)}</strong> (${app.term} tháng) &bull;
-              CCCD: <span class="font-mono">${escapeHTML(app.cccd)}</span> &bull;
-              Danh bạ: <strong class="text-emerald-600">${(app.contacts || []).length} số</strong>
-            </div>
-          </div>
-          <button onclick="openDetailModal('${app.id}')" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-xs shrink-0">
-            Xem CCCD & Thẩm định
-          </button>
-        </div>
-      `).join('');
-    }
-
-    function openDetailModal(appId) {
-      const app = getLocalApps().find(a => a.id === appId);
-      if (!app) return;
-
-      document.getElementById('modal-app-title').textContent = `Hồ sơ ${app.id} - ${app.fullName}`;
-      document.getElementById('modal-app-time').textContent = `Gửi lúc: ${new Date(app.createdAt).toLocaleString('vi-VN')}`;
-
-      const contactsHtml = (app.contacts || []).map((c, idx) => `
-        <div class="flex items-center justify-between py-1.5 px-2.5 bg-slate-50 rounded-lg border border-slate-200">
-          <span><strong>${idx + 1}. ${escapeHTML(c.name)}</strong> <span class="text-slate-400">(${escapeHTML(c.source || 'Danh bạ')})</span></span>
-          <a href="tel:${escapeHTML(c.tel)}" class="font-mono font-bold text-blue-600 hover:underline">${escapeHTML(c.tel)}</a>
-        </div>
-      `).join('');
-
-      document.getElementById('modal-app-body').innerHTML = `
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 bg-slate-50 p-3 rounded-xl border border-slate-200">
-          <div><span class="text-slate-400 block">Họ tên</span><strong>${escapeHTML(app.fullName)}</strong></div>
-          <div><span class="text-slate-400 block">Số điện thoại</span><strong class="font-mono">${escapeHTML(app.phone)}</strong></div>
-          <div><span class="text-slate-400 block">Số CCCD</span><strong class="font-mono">${escapeHTML(app.cccd)}</strong></div>
-          <div><span class="text-slate-400 block">Ngày sinh</span><strong>${escapeHTML(app.dob)}</strong></div>
-          <div><span class="text-slate-400 block">Nghề nghiệp</span><strong>${escapeHTML(app.job)}</strong></div>
-          <div><span class="text-slate-400 block">Thu nhập</span><strong>${escapeHTML(app.income)}</strong></div>
-          <div class="col-span-2 sm:col-span-3"><span class="text-slate-400 block">Địa chỉ</span><strong>${escapeHTML(app.address)}</strong></div>
-          <div><span class="text-slate-400 block">Số tiền vay</span><strong class="text-blue-600">${formatVND(app.amount)}</strong></div>
-          <div><span class="text-slate-400 block">Kỳ hạn</span><strong>${app.term} tháng</strong></div>
-          <div><span class="text-slate-400 block">Ngân hàng nhận</span><strong>${escapeHTML(app.bankName)} - ${escapeHTML(app.bankAccount)}</strong></div>
-        </div>
-
-        <div>
-          <h4 class="font-bold text-slate-800 mb-2">Hình ảnh xác minh CCCD & Chân dung (Bấm vào ảnh để phóng to)</h4>
-          <div class="grid grid-cols-3 gap-2.5">
-            <div>
-              <span class="text-[11px] text-slate-500 block mb-1">Mặt trước CCCD</span>
-              <a href="${app.imgFront}" target="_blank"><img src="${app.imgFront}" class="w-full aspect-[1.58/1] object-cover rounded-lg border border-slate-300" /></a>
-            </div>
-            <div>
-              <span class="text-[11px] text-slate-500 block mb-1">Mặt sau CCCD</span>
-              <a href="${app.imgBack}" target="_blank"><img src="${app.imgBack}" class="w-full aspect-[1.58/1] object-cover rounded-lg border border-slate-300" /></a>
-            </div>
-            <div>
-              <span class="text-[11px] text-slate-500 block mb-1">Ảnh Selfie</span>
-              <a href="${app.imgSelfie}" target="_blank"><img src="${app.imgSelfie}" class="w-full aspect-[1.58/1] object-cover rounded-lg border border-slate-300" /></a>
-            </div>
-          </div>
-        </div>
-
-        <div>
-          <h4 class="font-bold text-slate-800 mb-2">Danh bạ đã ủy quyền (${(app.contacts || []).length} liên hệ)</h4>
-          <div class="max-h-44 overflow-y-auto space-y-1.5">${contactsHtml}</div>
-        </div>
-
-        ${app.signature ? `
-        <div>
-          <h4 class="font-bold text-slate-800 mb-1">Chữ ký điện tử khách hàng</h4>
-          <img src="${app.signature}" class="h-20 border border-slate-200 rounded-lg bg-slate-50 px-3" />
-        </div>` : ''}
-      `;
-
-      document.getElementById('modal-app-actions').innerHTML = `
-        <button onclick="updateAppStatus('${app.id}', 'APPROVED')" class="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-xs">Duyệt hồ sơ</button>
-        <button onclick="updateAppStatus('${app.id}', 'DISBURSED')" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs">Xác nhận đã giải ngân</button>
-        <button onclick="rejectAppWithReason('${app.id}')" class="px-3.5 py-2 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl text-xs">Từ chối</button>
-        <button onclick="deleteApp('${app.id}')" class="px-3.5 py-2 bg-red-50 hover:bg-red-100 text-red-600 font-bold rounded-xl text-xs">Xóa</button>
-      `;
-
-      document.getElementById('admin-detail-modal').classList.remove('hidden');
-    }
-
-    function closeDetailModal() {
-      document.getElementById('admin-detail-modal').classList.add('hidden');
-    }
-
-    async function updateAppStatus(appId, newStatus, reason = '') {
-      const apps = getLocalApps();
-      const idx = apps.findIndex(a => a.id === appId);
-      if (idx === -1) return;
-      apps[idx].status = newStatus;
-      if (reason) apps[idx].rejectReason = reason;
-      saveLocalApps(apps);
-      await pushAppToFirebase(apps[idx]);
-      closeDetailModal();
-      renderAdminList();
-    }
-
-    function rejectAppWithReason(appId) {
-      const reason = prompt('Nhập lý do từ chối hồ sơ (khách hàng sẽ thấy khi tra cứu):', 'Thông tin CCCD hoặc số tham chiếu chưa hợp lệ.');
-      if (reason !== null) {
-        updateAppStatus(appId, 'REJECTED', reason);
-      }
-    }
-
-    async function deleteApp(appId) {
-      if (!confirm('Bạn chắc chắn muốn xóa vĩnh viễn hồ sơ này?')) return;
-      const apps = getLocalApps().filter(a => a.id !== appId);
-      saveLocalApps(apps);
-      const baseUrl = (localStorage.getItem('cfg_firebase_url') || DEFAULT_CONFIG.firebaseUrl).replace(/\/$/, '');
-      if (baseUrl) {
-        try { await fetch(`${baseUrl}/applications/${appId}.json`, { method: 'DELETE' }); } catch {}
-      }
-      closeDetailModal();
-      renderAdminList();
-    }
-
-    function exportCSV() {
-      const apps = getLocalApps();
-      if (apps.length === 0) return alert('Chưa có dữ liệu để xuất.');
-      const headers = ['MaHoSo', 'NgayTao', 'TrangThai', 'HoTen', 'SDT', 'CCCD', 'SoTienVay', 'KyHan', 'NganHang', 'SoTaiKhoan', 'DanhBaThamChieu'];
-      const rows = apps.map(a => [
-        a.id,
-        new Date(a.createdAt).toLocaleString('vi-VN'),
-        a.status,
-        `"${a.fullName}"`,
-        `"\t${a.phone}"`,
-        `"\t${a.cccd}"`,
-        a.amount,
-        a.term,
-        `"${a.bankName}"`,
-        `"\t${a.bankAccount}"`,
-        `"${(a.contacts || []).map(c => `${c.name}: ${c.tel}`).join(' | ')}"`
-      ].join(','));
-
-      const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `danh-sach-ho-so-vay-${new Date().toISOString().slice(0, 10)}.csv`;
-      link.click();
     }
 
     function escapeHTML(str) {
